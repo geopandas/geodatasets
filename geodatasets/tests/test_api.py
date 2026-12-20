@@ -1,8 +1,7 @@
-import os
 from pathlib import Path
 
-import pooch
 import pytest
+
 import geodatasets
 
 
@@ -15,34 +14,17 @@ def test_get_url():
 
 
 @pytest.mark.request
-def test_get_path():
-    in_cache = pooch.os_cache("geodatasets").joinpath("nybb_16a.zip")
-    if Path(in_cache).exists():
-        os.remove(in_cache)
-
-    assert Path(geodatasets.get_path("nybb")).exists()
-
-    # cleanup
-    os.remove(in_cache)
+def test_get_path(cache_dir):
+    path = Path(geodatasets.get_path("nybb"))
+    assert cache_dir in path.parents
+    assert path.is_file()
 
 
 @pytest.mark.request
-def test_fetch():
-    # clear cache
-    for data in ["airbnb.zip", "nybb_16a.zip", "nyc_neighborhoods.zip"]:
-        in_cache = pooch.os_cache("geodatasets").joinpath(data)
-        if Path(in_cache).exists():
-            os.remove(in_cache)
-
+def test_fetch(cache_dir):
     geodatasets.fetch("nybb")
-    assert pooch.os_cache("geodatasets").joinpath("nybb_16a.zip").exists()
+    assert (cache_dir / "nybb_16a.zip").is_file()
 
     geodatasets.fetch(["geoda airbnb", "geoda atlanta"])
-
-    for data in ["airbnb.zip", "atlanta_hom.zip"]:
-        assert pooch.os_cache("geodatasets").joinpath(data).exists()
-
-    # cleanup
-    for data in ["airbnb.zip", "nybb_16a.zip", "atlanta_hom.zip"]:
-        in_cache = pooch.os_cache("geodatasets").joinpath(data)
-        os.remove(in_cache)
+    assert (cache_dir / "airbnb.zip").is_file()
+    assert (cache_dir / "atlanta_hom.zip").is_file()

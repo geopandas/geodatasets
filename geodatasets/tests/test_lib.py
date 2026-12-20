@@ -1,11 +1,8 @@
-import os
 from pathlib import Path
 
-import pooch
 import pytest
 
 from geodatasets import Bunch, Dataset, data
-from geodatasets.lib import GEOMETRY_TYPES
 
 
 @pytest.fixture
@@ -176,12 +173,7 @@ def test_filter_geometry_type_missing(test_bunch):
 
 
 @pytest.mark.request
-def test_get_path():
-    in_cache = pooch.os_cache("geodatasets").joinpath("nybb_16a.zip")
-    if Path(in_cache).exists():
-        os.remove(in_cache)
-
-    assert Path(data.ny.bb.path).exists()
-
-    # cleanup
-    os.remove(in_cache)
+def test_get_path(cache_dir):
+    path = Path(data.ny.bb.path)
+    assert cache_dir in path.parents
+    assert path.is_file()
